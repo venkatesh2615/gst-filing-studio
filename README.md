@@ -15,9 +15,12 @@ A modern, local-first GST drafting web app built specifically for **Meesho selle
 - **Modern Light/Dark UI** — Drag-and-drop upload, instant parsing, reconciliation alerts, top-states visual bar chart, search/filter, and built-in sample data preview.
 - **100% Private & Local** — Everything parses directly inside your browser. Nothing is ever sent to any server.
 
-## Windows Desktop App (Pin to Taskbar!)
+## Three Ways to Use GST Filing Studio
 
-Build a tiny (~25 KB) native offline Windows executable with a custom icon, zero console window, and Desktop + Start Menu shortcuts:
+1. **Live Web App (Cloudflare — Zero Server Storage):** https://gst-filing-studio.venkatesh2615-panelcoach.workers.dev
+   - Files are parsed **temporarily in browser RAM only** — never uploaded or stored permanently. Click **Clear RAM** anytime.
+2. **Mobile App (Android & iPhone PWA):** Open the live URL above in Chrome/Safari → tap **Install App** / **Add to Home Screen** for an offline-capable app with bottom tab navigation and custom icon.
+3. **Windows Desktop App (`GST Filing Studio.exe`):** Build and pin directly to your Windows taskbar:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File windows\build-desktop.ps1
