@@ -4,6 +4,7 @@ dist-ssr/
 *.local
 .DS_Store
 Thumbs.db
+*.exe
 
 # Never commit real GST seller filings or personal data
 *.zip
