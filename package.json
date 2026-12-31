@@ -1,7 +1,7 @@
 {
   "name": "gst-filing-studio",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.2.1",
   "type": "module",
   "description": "Local-first GST drafting studio for Meesho (solo) and optional Amazon seller exports — zero server uploads.",
   "scripts": {

@@ -19,9 +19,13 @@ console.log('=== GST Filing Studio Engine Verification ===\n');
   assert.equal(sRes.b2cs.filter((r) => r.taxable === 0).length, 0);
 
   const json = buildGstr1Json(sRes);
+  assert.equal(json.version, 'GST3.2.4', 'GSTR-1 JSON must include schema version');
+  assert.equal(json.hash, 'hash', 'GSTR-1 JSON must include hash field');
   assert.ok(Array.isArray(json.b2cs) && json.b2cs.length > 0);
   assert.ok(Array.isArray(json.hsn.hsn_b2c) && json.hsn.hsn_b2c.length > 0);
+  assert.ok(json.hsn.hsn_b2c.every((h) => !('val' in h)), 'hsn_b2c must not contain forbidden val key');
   assert.ok(Array.isArray(json.supeco.clttx) && json.supeco.clttx.length > 0);
+  assert.ok(json.supeco.clttx.every((c) => c.flag === 'N'), 'supeco.clttx entries must include flag: N');
   const intraRows = json.b2cs.filter((r) => r.sply_ty === 'INTRA');
   const interRows = json.b2cs.filter((r) => r.sply_ty === 'INTER');
   assert.ok(intraRows.every((r) => r.camt === r.samt && !('iamt' in r)));

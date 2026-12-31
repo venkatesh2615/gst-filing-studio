@@ -26,8 +26,11 @@ function autoWidth(rows) {
 }
 
 /**
- * Generates an official-schema GSTR-1 JSON payload (b2cs, supeco.clttx, hsn.hsn_b2c).
- * Note: Always review/validate inside GST Offline Tool before uploading to gst.gov.in.
+ * Generates a GSTR-1 JSON payload aligned with the official GSTN Returns Offline Tool schema (GST3.2.x):
+ * - Root includes required `version` ("GST3.2.4") and `hash` ("hash")
+ * - `hsn.hsn_b2c` omits forbidden `val` field (strictly: num, hsn_sc, uqc, qty, rt, txval, iamt, camt, samt, csamt)
+ * - `supeco.clttx` includes `flag: "N"`
+ * Note: Always validate once in the official GST Offline Tool if the portal rejects a version bump.
  */
 export function buildGstr1Json(result) {
   const b2csPayload = result.b2cs
@@ -61,7 +64,6 @@ export function buildGstr1Json(result) {
     camt: round2(h.cgst),
     samt: round2(h.sgst),
     csamt: 0,
-    val: round2(h.invoiceValue),
   }));
 
   const clttxPayload = result.ecoSummary
@@ -73,11 +75,14 @@ export function buildGstr1Json(result) {
       cgst: round2(e.cgst),
       sgst: round2(e.sgst),
       cess: 0,
+      flag: 'N',
     }));
 
   const payload = {
     gstin: result.meta.sellerGstin,
     fp: result.meta.periodCode,
+    version: 'GST3.2.4',
+    hash: 'hash',
     b2cs: b2csPayload,
     hsn: {
       hsn_b2c: hsnB2cPayload,
