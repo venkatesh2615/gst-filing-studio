@@ -1,0 +1,19 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.DS_Store
+Thumbs.db
+
+# Never commit real GST seller filings or personal data
+*.zip
+*.xlsx
+*.xls
+*.csv
+!tests/fixtures/**
+data/
+output/
+uploaded_files_*/
+Files_*/
+.env
+.env.*
