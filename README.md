@@ -17,7 +17,7 @@ A modern, local-first GST drafting web app built specifically for **Meesho selle
 
 ## Three Ways to Use GST Filing Studio
 
-1. **Live Web App (Cloudflare — Zero Server Storage):** https://gst-filing-studio.venkatesh2615-panelcoach.workers.dev
+1. **Live Web App (Cloudflare Pages — Zero Server Storage):** https://vm-labs-meesho-gst-filing-studio.pages.dev
    - Files are parsed **temporarily in browser RAM only** — never uploaded or stored permanently. Click **Clear RAM** anytime.
 2. **Mobile App (Android & iPhone PWA):** Open the live URL above in Chrome/Safari → tap **Install App** / **Add to Home Screen** for an offline-capable app with bottom tab navigation and custom icon.
 3. **Windows Desktop App (`GST Filing Studio.exe`):** Build and pin directly to your Windows taskbar:
