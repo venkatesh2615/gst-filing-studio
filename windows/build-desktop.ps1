@@ -4,7 +4,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 $WinDir = $PSScriptRoot
 $IconPath = Join-Path $WinDir "app.ico"
 $CsPath = Join-Path $WinDir "GstFilingStudio.cs"
-$ExePath = Join-Path $Root "GST Filing Studio.exe"
+$ExePath = Join-Path $Root "GstStudioApp.exe"
 
 # 1. Build latest web bundle
 Write-Host "Building production web bundle..." -ForegroundColor Cyan
@@ -92,7 +92,7 @@ foreach ($png in $pngList) { $bw.Write([byte[]]$png) }
 $bw.Close(); $fs.Close()
 
 # 3. Compile native Windows launcher (.exe, zero console window)
-Write-Host "Compiling GST Filing Studio.exe..." -ForegroundColor Cyan
+Write-Host "Compiling GstStudioApp.exe..." -ForegroundColor Cyan
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { throw "C# compiler not found at $csc" }
 
@@ -106,16 +106,19 @@ $startMenuLnk = Join-Path ([Environment]::GetFolderPath('Programs')) "GST Filing
 $desktopLnk = Join-Path ([Environment]::GetFolderPath('Desktop')) "GST Filing Studio.lnk"
 
 foreach ($lnkPath in @($startMenuLnk, $desktopLnk)) {
-    $sc = $wsh.CreateShortcut($lnkPath)
-    $sc.TargetPath = $ExePath
-    $sc.WorkingDirectory = $Root
-    $sc.IconLocation = "$IconPath,0"
-    $sc.Description = "GST Filing Studio - Local-first GST drafting tool"
-    $sc.Save()
+    try {
+        $sc = $wsh.CreateShortcut($lnkPath)
+        $sc.TargetPath = $ExePath
+        $sc.WorkingDirectory = $Root
+        $sc.IconLocation = "$IconPath,0"
+        $sc.Description = "GST Filing Studio - Local-first GST drafting tool"
+        $sc.Save()
+        Write-Host "  Shortcut:   $lnkPath" -ForegroundColor Green
+    } catch {
+        Write-Warning "Could not write shortcut $lnkPath (create manually by right-clicking $ExePath -> Send to -> Desktop / Pin to taskbar)."
+    }
 }
 
 Write-Host "`nDONE!" -ForegroundColor Green
 Write-Host "  EXE:        $ExePath"
-Write-Host "  Start Menu: $startMenuLnk"
-Write-Host "  Desktop:    $desktopLnk"
-Write-Host "`nRight-click 'GST Filing Studio' on your Desktop or Start Menu -> Pin to taskbar!" -ForegroundColor Yellow
+Write-Host "`nRight-click 'GstStudioApp.exe' (or the 'GST Filing Studio' shortcut) -> Pin to taskbar!" -ForegroundColor Yellow
