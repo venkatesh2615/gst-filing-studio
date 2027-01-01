@@ -246,7 +246,7 @@ export default function App() {
                   GST Filing Studio
                 </span>
                 <span className="hidden sm:inline-block rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                  v2.2
+                  v2.3
                 </span>
               </div>
               {result && (
@@ -415,8 +415,8 @@ export default function App() {
                     value={`₹${formatINR(result.totals.tcsAmount)}`}
                     sub={
                       result.meta.tcsRatePercent === 0.5
-                        ? `Fixed from ₹${formatINR(result.reconciliation.oldTcs1Pct)} (1% bug)`
-                        : 'Legacy 1% rate'
+                        ? 'Notification 15/2024-CT (current rate)'
+                        : 'Pre-Jul 2024 rate (1.0%)'
                     }
                     accent="violet"
                   />

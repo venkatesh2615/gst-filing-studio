@@ -67,7 +67,7 @@ export default function UploadView({ onProcess, onLoadSample, isProcessing, erro
                 </span>
               </h1>
               <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto lg:mx-0">
-                Drop your <strong className="text-slate-900 dark:text-white">Meesho ZIP alone</strong> — no dummy Amazon files required.
+                Upload your <strong className="text-slate-900 dark:text-white">Meesho GST ZIP</strong> alone, or add <strong className="text-slate-900 dark:text-white">Amazon</strong> as an optional upload.
                 Get exact <span className="text-emerald-700 dark:text-emerald-400 font-medium">CGST/SGST</span>,{' '}
                 <span className="text-sky-700 dark:text-sky-400 font-medium">IGST</span>,{' '}
                 <span className="text-violet-700 dark:text-violet-400 font-medium">0.5% TCS</span>, Excel &amp; GSTR-1 JSON in one click.
@@ -187,7 +187,7 @@ export default function UploadView({ onProcess, onLoadSample, isProcessing, erro
               {!showAmazon && amazonFiles.length === 0 ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
                   <div className="text-xs text-slate-600 dark:text-slate-300">
-                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">Meesho-only ready.</span> Amazon is completely optional.
+                    <span className="font-semibold text-slate-800 dark:text-slate-100">Selling on Amazon too?</span> Add your GSTR-1 report as an optional upload.
                   </div>
                   <button
                     type="button"
@@ -245,7 +245,7 @@ export default function UploadView({ onProcess, onLoadSample, isProcessing, erro
                           {amazonFiles.length > 0 ? amazonFiles[0].name : 'Amazon GSTR-1 Report (Optional)'}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          Stale dummy files are auto-detected &amp; skipped.
+                          Merges B2C Small &amp; B2B automatically; empty/mismatched reports are skipped.
                         </p>
                       </div>
                     </div>

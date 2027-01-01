@@ -141,10 +141,10 @@ export default function SettingsModal({ open, onClose, config, onChange, detecte
             <label className="flex items-center justify-between gap-3 cursor-pointer">
               <div>
                 <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  Auto-skip stale dummy Amazon files
+                  Auto-skip empty or mismatched-period Amazon files
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  Ignores mismatched-month Amazon files with ₹0 sales &amp; 0 B2B invoices.
+                  Automatically skips optional Amazon reports from a different month when they contain ₹0 sales &amp; 0 B2B invoices.
                 </p>
               </div>
               <input

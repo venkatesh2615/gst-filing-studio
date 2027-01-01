@@ -547,8 +547,8 @@ export function analyzeGstData({ meesho, amazon = null, config = {} }) {
         amazonStatus.skippedAsDummy = true;
         alerts.push({
           level: 'warning',
-          title: `Stale dummy Amazon file skipped (${amzPeriodStr})`,
-          detail: `${amazon.fileName} is from ${amzPeriodStr} (while Meesho is ${periodLabel}) and has ₹0 taxable value and 0 B2B invoices. It was safely ignored. Tip: You no longer need to upload Amazon at all!`,
+          title: `Skipped empty mismatched-period Amazon report (${amzPeriodStr})`,
+          detail: `${amazon.fileName} is from ${amzPeriodStr} (while Meesho is ${periodLabel}) and contains ₹0 taxable value with 0 B2B invoices. It was safely skipped.`,
         });
       } else {
         alerts.push({
@@ -919,8 +919,8 @@ export function analyzeGstData({ meesho, amazon = null, config = {} }) {
   if (Math.abs(oldRoundingDrift) >= 0.05) {
     alerts.push({
       level: 'success',
-      title: `Prevented ₹${Math.abs(oldRoundingDrift).toFixed(2)} legacy rounding drift`,
-      detail: `Old app rounded every row before summing (drift: ${oldRoundingDrift > 0 ? '+' : ''}₹${oldRoundingDrift.toFixed(2)}). GST Filing Studio sums full-precision values first.`,
+      title: `Full-precision summation active (₹${Math.abs(oldRoundingDrift).toFixed(2)} drift avoided)`,
+      detail: `Line items were summed at full precision before final rounding (vs ${oldRoundingDrift > 0 ? '+' : ''}₹${oldRoundingDrift.toFixed(2)} drift from per-row rounding).`,
     });
   }
 
@@ -951,8 +951,8 @@ export function analyzeGstData({ meesho, amazon = null, config = {} }) {
   if (!amazon) {
     alerts.push({
       level: 'success',
-      title: 'Meesho-only mode active',
-      detail: 'No dummy Amazon file needed! Drafted cleanly from your Meesho ZIP alone.',
+      title: 'Meesho-only draft ready',
+      detail: 'Generated directly from your Meesho export. Add an Amazon GSTR-1 report anytime as an optional upload to merge both.',
     });
   }
 

@@ -1,19 +1,22 @@
 # GST Filing Studio (v2.0)
 
-A modern, local-first GST drafting web app built specifically for **Meesho sellers** (with **optional Amazon** support). Zero servers, zero uploads, zero dummy files needed.
+A modern, local-first GST return drafting studio for **Meesho & Amazon sellers** in India. Works with Meesho alone or combined with Amazon — processed temporarily in your browser's RAM with zero server storage.
 
-> Replaces the archived legacy Tkinter app (`v1.0-legacy`). See [AUDIT.md](./AUDIT.md) for every bug and compliance gap found and fixed.
+## Supported Inputs
 
-## What's New
+- **Meesho (Primary):** Monthly GST ZIP (`gst_XXXXXX_MM_YYYY.zip`), legacy ZIP formats, or loose Excel files (`tcs_sales.xlsx` and optional `tcs_sales_return.xlsx`).
+- **Amazon (Optional):** Monthly GSTR-1 ready-to-file report (`.zip` or `.xlsx`). Merges `B2C Small` and `B2B` sheets automatically; flags `CDNR` credit notes separately; skips empty/mismatched-period files.
 
-- **Meesho ZIP Alone** — No more copying a dummy June 2025 Amazon file every month. Optional Amazon ZIP/XLSX support automatically detects and skips stale zero-value dummy files.
-- **Exact Math & 0.5% TCS** — Defaults to `0.5%` TCS per **Notification 15/2024-Central Tax** (with a toggle for `1.0%` historical filings) and eliminates the legacy per-row rounding drift (`-₹0.355` in Nov 2026).
-- **Auto CGST / SGST / IGST Split** — Detects your seller GSTIN state code (`33` = Tamil Nadu) and splits intra-state vs inter-state supplies automatically.
-- **GSTR-3B Ready Draft** — One-click copy-to-clipboard for every number in Table 3.1(a), Table 3.2, and Table 3.1.1(ii) memo.
-- **GSTR-1 Table 7 (B2CS), Table 12 (HSN), and Table 14(a) (ECO Sec 52)** — All built automatically from your Meesho ZIP and cross-reconciled.
-- **Portal-Ready Exports** — Clean formatted Excel Workbook (`.xlsx`), B2CS CSV (`.csv`), and **GSTR-1 JSON** (`GSTR1_<GSTIN>_<MMYYYY>.json`) with zero messy `uploaded_files_*` folders or duplicated ZIPs.
-- **Modern Light/Dark UI** — Drag-and-drop upload, instant parsing, reconciliation alerts, top-states visual bar chart, search/filter, and built-in sample data preview.
-- **100% Private & Local** — Everything parses directly inside your browser. Nothing is ever sent to any server.
+## Features
+
+- **Meesho Standalone or Combined With Amazon** — Upload your Meesho GST ZIP (or loose `tcs_sales.xlsx` / `tcs_sales_return.xlsx` files) alone, or optionally attach your Amazon GSTR-1 report (`.zip` or `.xlsx`) to merge B2C Small & B2B into one unified draft. Empty or mismatched-period Amazon files are automatically flagged and safely skipped.
+- **Exact Precision & 0.5% TCS** — Aggregates full-precision line values before final rounding (eliminating per-row rounding drift) and calculates e-commerce TCS at **0.5%** per Notification 15/2024-Central Tax (toggleable to `1.0%` for pre-July 2024 periods).
+- **Automatic CGST / SGST / IGST Split** — Reads your seller GSTIN state code and automatically separates intra-state (equal CGST & SGST) vs inter-state (IGST) supplies across all 38 Indian states and UTs.
+- **Complete Filing Tables** — Generates **GSTR-3B** (Table 3.1(a), Table 3.2, and Table 3.1.1(ii) memo), **GSTR-1 Table 7 (B2CS)**, **Table 12 (HSN B2C Summary)**, **Table 14(a) (ECO Sec 52)**, and **Amazon B2B** (when present) — with click-to-copy on every value.
+- **Portal-Ready Exports** — Download a formatted multi-sheet Excel workbook (`.xlsx`), B2CS CSV (`.csv`), and **GSTR-1 JSON** (`GST3.2.4` schema: `b2cs`, `hsn.hsn_b2c`, `supeco.clttx`).
+- **Smart Audit & Reconciliation** — Cross-checks formula GST against marketplace `tax_amount`, reconciles HSN vs B2CS totals, flags negative net state/rate rows, detects duplicate sub-orders, and validates state codes.
+- **100% Temporary & Private** — Zero backend, zero databases, zero permanent file storage. All parsing runs in browser RAM and clears immediately on refresh, tab close, or clicking **Clear RAM**.
+- **Web, Mobile PWA & Windows App** — Viewport-locked responsive light/dark UI with accessible navigation, installable on Android/iOS/desktop, plus a lightweight native Windows launcher (`GstStudioApp.exe`).
 
 ## Three Ways to Use GST Filing Studio
 
