@@ -54,7 +54,7 @@ npm run test:engine
 
 ## How to Submit GSTR-3B With Almost Zero Manual Input
 
-1. Drop your Meesho ZIP (e.g., `gst_1019822_11_2026.zip`) into GST Filing Studio.
+1. Drop your Meesho ZIP (e.g., `gst_XXXXXX_11_2026.zip`) into GST Filing Studio.
 2. Check the **Overview** tab for any warnings (e.g. negative net state/rate rows where returns exceeded sales).
 3. Click **GSTR-1 JSON** to download `GSTR1_<GSTIN>_<MMYYYY>.json`.
 4. *(Recommended)* Validate once in the official free **GST Returns Offline Tool** from `gst.gov.in`.
@@ -66,7 +66,7 @@ npm run test:engine
 ```text
 OneDrive/GST/GST Filing/
 └── 2026-11/
-    ├── gst_1019822_11_2026.zip       # Original Meesho download
+    ├── gst_XXXXXX_11_2026.zip        # Original Meesho download
     ├── GST_Draft_2026-11_Seller.xlsx # Single clean workbook
     ├── GSTR1_33..._112026.json       # Portal upload file
     └── filed/                        # Filed GSTR-1 & GSTR-3B PDFs

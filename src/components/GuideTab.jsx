@@ -149,7 +149,7 @@ export default function GuideTab({ result }) {
             </div>
             <pre className="rounded-lg bg-slate-950 p-2.5 text-[10px] font-mono text-slate-200 overflow-x-auto leading-relaxed">
 {`GST Filing/2026-11/
-├── gst_1019822_11_2026.zip
+├── gst_XXXXXX_11_2026.zip
 ├── GST_Draft_2026-11.xlsx
 ├── GSTR1_33..._112026.json
 └── filed/ (PDFs)`}
