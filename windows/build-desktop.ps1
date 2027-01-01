@@ -1,7 +1,9 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
 $WinDir = $PSScriptRoot
+$DistDir = Join-Path $Root "dist"
+$ZipPath = Join-Path $WinDir "dist.zip"
 $IconPath = Join-Path $WinDir "app.ico"
 $CsPath = Join-Path $WinDir "GstFilingStudio.cs"
 $ExePath = Join-Path $Root "GstStudioApp.exe"
@@ -19,7 +21,13 @@ try {
     Pop-Location
 }
 
-# 2. Generate crisp multi-size ICO icon (Indigo -> Violet rounded badge with white "GS")
+# 2. Pack dist/ into temporary zip to embed straight inside the single-file .exe!
+Write-Host "Packing dist/ into self-contained resource..." -ForegroundColor Cyan
+if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::CreateFromDirectory($DistDir, $ZipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+
+# 3. Generate crisp multi-size ICO icon (Indigo -> Violet rounded badge with white "GS")
 Write-Host "Generating app icon..." -ForegroundColor Cyan
 Add-Type -AssemblyName System.Drawing
 
@@ -47,7 +55,10 @@ function New-IconPngBytes([int]$size) {
     $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush($rect, $c1, $c2, 45)
     $g.FillPath($brush, $path)
 
-    $fontSize = [float]($size * 0.44)
+    $dotBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 52, 211, 153))
+    $g.FillEllipse($dotBrush, [float]($size * 0.68), [float]($size * 0.18), [float]($size * 0.13), [float]($size * 0.13))
+
+    $fontSize = [float]($size * 0.42)
     $font = New-Object System.Drawing.Font("Segoe UI", $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     $sf = New-Object System.Drawing.StringFormat
     $sf.Alignment = [System.Drawing.StringAlignment]::Center
@@ -58,7 +69,7 @@ function New-IconPngBytes([int]$size) {
     $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
     $bytes = $ms.ToArray()
 
-    $ms.Dispose(); $font.Dispose(); $brush.Dispose(); $path.Dispose(); $g.Dispose(); $bmp.Dispose()
+    $ms.Dispose(); $dotBrush.Dispose(); $font.Dispose(); $brush.Dispose(); $path.Dispose(); $g.Dispose(); $bmp.Dispose()
     return ,$bytes
 }
 
@@ -68,7 +79,6 @@ foreach ($s in $sizes) { $pngList += ,(New-IconPngBytes $s) }
 
 $fs = [System.IO.File]::Create($IconPath)
 $bw = New-Object System.IO.BinaryWriter($fs)
-# ICONDIR header
 $bw.Write([uint16]0)
 $bw.Write([uint16]1)
 $bw.Write([uint16]$sizes.Count)
@@ -91,16 +101,24 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 foreach ($png in $pngList) { $bw.Write([byte[]]$png) }
 $bw.Close(); $fs.Close()
 
-# 3. Compile native Windows launcher (.exe, zero console window)
-Write-Host "Compiling GstStudioApp.exe..." -ForegroundColor Cyan
+# 4. Compile single-file portable Windows executable (zero external folder needed!)
+Write-Host "Compiling self-contained GstStudioApp.exe..." -ForegroundColor Cyan
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { throw "C# compiler not found at $csc" }
 
-& $csc /nologo /optimize+ /target:winexe /out:"$ExePath" /win32icon:"$IconPath" /r:System.Windows.Forms.dll "$CsPath"
-if ($LASTEXITCODE -ne 0) { throw "Compilation failed." }
+try {
+    & $csc /nologo /optimize+ /target:winexe /out:"$ExePath" /win32icon:"$IconPath" `
+        /resource:"$ZipPath",dist.zip `
+        /r:System.Windows.Forms.dll `
+        /r:System.IO.Compression.dll `
+        /r:System.IO.Compression.FileSystem.dll `
+        "$CsPath"
+    if ($LASTEXITCODE -ne 0) { throw "Compilation failed." }
+} finally {
+    if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
+}
 
-# 4. Create Start Menu & Desktop shortcuts (ready to pin to taskbar!)
-Write-Host "Creating Start Menu and Desktop shortcuts..." -ForegroundColor Cyan
+# 5. Create Start Menu & Desktop shortcuts (optional)
 $wsh = New-Object -ComObject WScript.Shell
 $startMenuLnk = Join-Path ([Environment]::GetFolderPath('Programs')) "GST Filing Studio.lnk"
 $desktopLnk = Join-Path ([Environment]::GetFolderPath('Desktop')) "GST Filing Studio.lnk"
@@ -111,14 +129,15 @@ foreach ($lnkPath in @($startMenuLnk, $desktopLnk)) {
         $sc.TargetPath = $ExePath
         $sc.WorkingDirectory = $Root
         $sc.IconLocation = "$IconPath,0"
-        $sc.Description = "GST Filing Studio - Local-first GST drafting tool"
+        $sc.Description = "GST Filing Studio - Standalone Portable GST App"
         $sc.Save()
         Write-Host "  Shortcut:   $lnkPath" -ForegroundColor Green
     } catch {
-        Write-Warning "Could not write shortcut $lnkPath (create manually by right-clicking $ExePath -> Send to -> Desktop / Pin to taskbar)."
+        Write-Warning "Could not write shortcut $lnkPath (you can pin $ExePath directly)."
     }
 }
 
-Write-Host "`nDONE!" -ForegroundColor Green
-Write-Host "  EXE:        $ExePath"
-Write-Host "`nRight-click 'GstStudioApp.exe' (or the 'GST Filing Studio' shortcut) -> Pin to taskbar!" -ForegroundColor Yellow
+$sizeKB = [Math]::Round((Get-Item $ExePath).Length / 1KB, 1)
+Write-Host "`nDONE! Single-file portable app ($sizeKB KB):" -ForegroundColor Green
+Write-Host "  EXE: $ExePath"
+Write-Host "Works from ANY folder — no 'dist' folder required!" -ForegroundColor Yellow

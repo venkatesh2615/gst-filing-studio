@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -11,19 +14,30 @@ namespace GstFilingStudio
     static class Program
     {
         private static HttpListener _listener;
-        private static string _distDir;
+        private static Dictionary<string, byte[]> _embeddedAssets;
+        private static string _diskDistDir;
         private static volatile bool _running = true;
 
         [STAThread]
         static void Main()
         {
-            string exeDir = AppDomain.CurrentDomain.BaseDirectory;
-            _distDir = Path.Combine(exeDir, "dist");
+            // 1. Load embedded dist.zip straight into RAM (works from ANY folder, taskbar, Desktop, etc.)
+            _embeddedAssets = LoadEmbeddedAssets();
 
-            if (!Directory.Exists(_distDir) || !File.Exists(Path.Combine(_distDir, "index.html")))
+            // 2. Fallback to adjacent dist/ folder if built without embedded bundle
+            string exeDir = AppDomain.CurrentDomain.BaseDirectory;
+            string localDist = Path.Combine(exeDir, "dist");
+            if ((_embeddedAssets == null || _embeddedAssets.Count == 0) &&
+                Directory.Exists(localDist) &&
+                File.Exists(Path.Combine(localDist, "index.html")))
+            {
+                _diskDistDir = Path.GetFullPath(localDist);
+            }
+
+            if ((_embeddedAssets == null || _embeddedAssets.Count == 0) && string.IsNullOrEmpty(_diskDistDir))
             {
                 MessageBox.Show(
-                    "Could not find the 'dist' folder next to GST Filing Studio.exe.\n\nRun 'windows\\build-desktop.ps1' to build the app first.",
+                    "Application assets could not be loaded.\n\nPlease re-run 'windows\\build-desktop.ps1' to rebuild GstStudioApp.exe.",
                     "GST Filing Studio",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error
@@ -112,6 +126,31 @@ namespace GstFilingStudio
             }
         }
 
+        private static Dictionary<string, byte[]> LoadEmbeddedAssets()
+        {
+            var dict = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+            Assembly asm = Assembly.GetExecutingAssembly();
+            using (Stream stream = asm.GetManifestResourceStream("dist.zip"))
+            {
+                if (stream == null) return dict;
+                using (var zip = new ZipArchive(stream, ZipArchiveMode.Read))
+                {
+                    foreach (ZipArchiveEntry entry in zip.Entries)
+                    {
+                        if (string.IsNullOrEmpty(entry.Name)) continue; // skip dirs
+                        string key = "/" + entry.FullName.Replace('\\', '/').TrimStart('/');
+                        using (Stream es = entry.Open())
+                        using (var ms = new MemoryStream())
+                        {
+                            es.CopyTo(ms);
+                            dict[key] = ms.ToArray();
+                        }
+                    }
+                }
+            }
+            return dict;
+        }
+
         private static int GetFreePort()
         {
             var tcp = new TcpListener(IPAddress.Loopback, 0);
@@ -141,8 +180,6 @@ namespace GstFilingStudio
 
         private static void ServeLoop()
         {
-            string fullRoot = Path.GetFullPath(_distDir);
-
             while (_running)
             {
                 HttpListenerContext ctx = null;
@@ -160,24 +197,44 @@ namespace GstFilingStudio
                 {
                     string rawPath = Uri.UnescapeDataString(ctx.Request.Url.AbsolutePath ?? "/");
                     if (rawPath == "/") rawPath = "/index.html";
-                    string rel = rawPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-                    string filePath = Path.GetFullPath(Path.Combine(fullRoot, rel));
 
-                    // Security: prevent directory traversal outside dist/
-                    if (!filePath.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase))
+                    byte[] bytes = null;
+                    string resolvedExt = Path.GetExtension(rawPath);
+
+                    if (_embeddedAssets != null && _embeddedAssets.Count > 0)
                     {
-                        ctx.Response.StatusCode = 403;
+                        if (!_embeddedAssets.TryGetValue(rawPath, out bytes))
+                        {
+                            _embeddedAssets.TryGetValue("/index.html", out bytes);
+                            resolvedExt = ".html";
+                        }
+                    }
+                    else if (!string.IsNullOrEmpty(_diskDistDir))
+                    {
+                        string rel = rawPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+                        string filePath = Path.GetFullPath(Path.Combine(_diskDistDir, rel));
+                        if (!filePath.StartsWith(_diskDistDir, StringComparison.OrdinalIgnoreCase))
+                        {
+                            ctx.Response.StatusCode = 403;
+                            ctx.Response.Close();
+                            continue;
+                        }
+                        if (!File.Exists(filePath))
+                        {
+                            filePath = Path.Combine(_diskDistDir, "index.html");
+                            resolvedExt = ".html";
+                        }
+                        bytes = File.ReadAllBytes(filePath);
+                    }
+
+                    if (bytes == null)
+                    {
+                        ctx.Response.StatusCode = 404;
                         ctx.Response.Close();
                         continue;
                     }
 
-                    if (!File.Exists(filePath))
-                    {
-                        filePath = Path.Combine(fullRoot, "index.html");
-                    }
-
-                    byte[] bytes = File.ReadAllBytes(filePath);
-                    ctx.Response.ContentType = GetMimeType(Path.GetExtension(filePath));
+                    ctx.Response.ContentType = GetMimeType(resolvedExt);
                     ctx.Response.ContentLength64 = bytes.Length;
                     ctx.Response.StatusCode = 200;
                     ctx.Response.OutputStream.Write(bytes, 0, bytes.Length);
@@ -198,7 +255,8 @@ namespace GstFilingStudio
                 case ".js":
                 case ".mjs": return "application/javascript; charset=utf-8";
                 case ".css": return "text/css; charset=utf-8";
-                case ".json": return "application/json; charset=utf-8";
+                case ".json":
+                case ".webmanifest": return "application/manifest+json; charset=utf-8";
                 case ".svg": return "image/svg+xml";
                 case ".png": return "image/png";
                 case ".jpg":
